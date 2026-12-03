@@ -45,7 +45,7 @@ Python Hunter is a native Windows desktop app (Tauri v2 + Rust) that scans runni
 
 ## 🎯 Roadmap
 
-1. 📈 **Live Memory Spike Alerts** — FREE (in development) — notification + in-app banner the moment a process jumps past a threshold
+1. 📈 **Live Memory Spike Alerts** — ✅ **SHIPPED in v2.1.0 (FREE)** — set a threshold, get an in-app banner the moment a process crosses it
 2. 📊 **Process Delta Timeline** — Pro — per-process memory sparklines + "by growth" sorting
 3. 🔍 **Python Deep-Peek Panel** — Pro — safety classification ("runs from venv ✅", "system Python ⚠️")
 4. ⚡ **One-Click Kill Presets** — Pro — named batch rules ("kill all venv python", "everything over 300MB")
