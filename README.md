@@ -6,39 +6,50 @@
 
 ---
 
+## 🚨 UPDATE — v2.0.0 is LIVE
+
+**What's new:** History Panel, Process Detail View, Auto-Refresh, Blacklist Management, Remote Rules, and Python Script Inspection — all in the free tier. [Download the latest release](https://github.com/RiseUpGit/Python-Hunter-v1.0-free/releases/latest).
+
+**Pro is coming** — the deeper inspection, presets, and reporting power will be available as a paid upgrade. [See the split below](#free-vs-pro).
+
+---
+
 ## What This Is
 
 Python Hunter is a native Windows desktop app (Tauri v2 + Rust) that scans running processes, highlights Python executables and memory hogs, and gives you precise control to inspect, approve, blacklist, or terminate them — all offline, no cloud sync, no telemetry.
 
-### Core (free, open-core)
-- Real-time process enumeration sorted by memory usage
-- Python process detection with script path, working directory, venv status, and Python version
-- One-click kill or detailed inspection panel
-- Blacklist: auto-kill rule for process names
-- Kill history with CSV export
-- Rules import/export (JSON)
-- Dark tactical UI styled after Mission Control and KITT
+## Free vs Pro
 
-### Pro (paid, future)
-- Deep Python script inspection (AST analysis, imported modules, loaded libraries)
-- Batch kill policies (threshold-based, pattern-based)
-- Remote rules engine (team-shared blacklists)
-- PDF/HTML reporting
-- Licensing and activation system
+| Feature | Free | Pro (paid) |
+|---|---|---|
+| Process list sorted by memory | ✅ | ✅ |
+| Search by name / PID / command line | ✅ | ✅ |
+| One-click kill with confirm | ✅ | ✅ |
+| Python Only filter | ✅ | ✅ |
+| **History Panel** (kill log + CSV export) | ✅ | ✅ |
+| **Process Detail View** (CPU%, threads, parent PID, full cmdline) | ✅ | ✅ |
+| **Auto-Refresh** (2s/5s/10s/30s) | ✅ | ✅ |
+| **Blacklist Management** (auto-kill rules) | ✅ | ✅ |
+| **Remote Rules** (export/import JSON) | ✅ | ✅ |
+| **Python Script Inspection** (path, venv, version) | ✅ | ✅ |
+| **Live Memory Spike Alerts** (in-app banner) | ✅ | ✅ |
+| Process Delta Timeline (sparklines + by-growth sort) | — | 🔒 |
+| Python Deep-Peek Panel (safety classification) | — | 🔒 |
+| One-Click Kill Presets | — | 🔒 |
+| Kill Explorer + Reports (PDF) | — | 🔒 |
+| Windows toast notifications + auto-kill-on-threshold | — | 🔒 |
+
+*Core stays free and fully featured. Pro adds the deeper inspection, presets, and reporting power — upgrade when it ships.*
 
 ---
 
-## 🎯 Upcoming Updates (in development)
+## 🎯 Roadmap
 
-**Approved design slate — no dates set yet, built iteratively with our community:**
-
-1. 📈 **Live Memory Spike Alerts** — notification + in-app banner the moment a process jumps past a threshold; catch the RAM hog before it becomes a problem
-2. 📊 **Process Delta Timeline** — per-process memory sparklines (last 5m/15m/1h) + "by growth" sorting to spot leaks and runaway processes at a glance
-3. 🔍 **Python Deep-Peek Panel** — expanded inspection: script path, venv, Python version, safety classification ("runs from venv ✅", "system Python ⚠️"), open-in-editor/terminal
-4. ⚡ **One-Click Kill Presets** — save named batch rules ("kill all venv python", "everything over 300MB") and apply in one click
-5. 🗂️ **Kill Explorer + Reports** — filtered kill history by day/process/method, "RAM reclaimed" stats, PDF report export
-
-*Core stays free and fully featured; Pro adds the deeper inspection, presets, and reporting power.*
+1. 📈 **Live Memory Spike Alerts** — FREE (in development) — notification + in-app banner the moment a process jumps past a threshold
+2. 📊 **Process Delta Timeline** — Pro — per-process memory sparklines + "by growth" sorting
+3. 🔍 **Python Deep-Peek Panel** — Pro — safety classification ("runs from venv ✅", "system Python ⚠️")
+4. ⚡ **One-Click Kill Presets** — Pro — named batch rules ("kill all venv python", "everything over 300MB")
+5. 🗂️ **Kill Explorer + Reports** — Pro — filtered history, "RAM reclaimed" stats, PDF export
 
 ---
 
@@ -75,7 +86,7 @@ python-hunter/
 
 | Layer | Technology |
 |---|---|
-| **Desktop shell** | Tauri v2.11.3 |
+| **Desktop shell** | Tauri v2.11.x |
 | **Backend** | Rust (sysinfo, rusqlite, ureq) |
 | **Frontend** | Vanilla JavaScript (no frameworks) |
 | **Packaging** | MSI via WiX toolset |
