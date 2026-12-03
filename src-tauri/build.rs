@@ -26,6 +26,11 @@ fn main() {
                 "fetch_rules",
                 "setting_set",
                 "setting_get",
+                "spike_set_threshold",
+                "spike_get_threshold",
+                "spike_check",
+                "spike_list",
+                "spike_dismiss",
             ]),
         ),
     )

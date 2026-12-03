@@ -33,15 +33,27 @@
         </nav>
 
         <!-- Processes tab -->
-        <div class="tab-content active" id="tab-processes">
-            <div class="search-bar">
-                <input type="text" id="searchInput" placeholder="Search by name, PID, or command line..." class="search-input">
-                <button id="searchBtn" class="btn">Search</button>
-                <button id="clearSearchBtn" class="btn">Clear</button>
-                <button id="pythonBtn" class="btn">Python Only</button>
-                <span class="search-stats" id="searchStats"></span>
-            </div>
-            <main class="main">
+                <div class="tab-content active" id="tab-processes">
+                    <div class="alert-banner" id="alertBanner" style="display:none;">
+                        <div class="alert-banner-inner">
+                            <span class="alert-icon">⚠️</span>
+                            <span id="alertText">Memory spike detected</span>
+                            <button id="dismissAlertBtn" class="btn small">Dismiss</button>
+                        </div>
+                    </div>
+                    <div class="search-bar">
+                        <input type="text" id="searchInput" placeholder="Search by name, PID, or command line..." class="search-input">
+                        <button id="searchBtn" class="btn">Search</button>
+                        <button id="clearSearchBtn" class="btn">Clear</button>
+                        <button id="pythonBtn" class="btn">Python Only</button>
+                        <span class="search-stats" id="searchStats"></span>
+                    </div>
+                    <div class="spike-bar">
+                        <label for="spikeThreshold">Spike alert &gt; <input type="number" id="spikeThreshold" class="spike-input" placeholder="MB" min="1" step="50"> MB</label>
+                        <button id="spikeSetBtn" class="btn small">Set</button>
+                        <span class="spike-status" id="spikeStatus"></span>
+                    </div>
+                    <main class="main">
                 <div class="table-wrap">
                     <table class="process-table">
                         <thead>

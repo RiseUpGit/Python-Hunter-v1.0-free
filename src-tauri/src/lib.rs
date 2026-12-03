@@ -499,3 +499,141 @@ fn setting_get(state: tauri::State<'_, DbState>, key: String) -> Option<String> 
     };
     stmt.query_row([&key], |row| row.get::<_, String>(0)).ok()
 }
+
+// ========== MEMORY SPIKE ALERTS (v2.1.0, FREE) ==========
+
+/// Set the spike threshold (MB). A process whose memory exceeds this on a
+/// refresh tick fires an alert. Stored in settings so it survives restarts.
+#[tauri::command]
+fn spike_set_threshold(state: tauri::State<'_, DbState>, threshold_mb: f64) -> Result<(), String> {
+    if threshold_mb <= 0.0 {
+        return Err("threshold must be positive".to_string());
+    }
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    conn.execute(
+        "INSERT OR REPLACE INTO settings (key, value) VALUES ('spike_threshold_mb', ?1)",
+        rusqlite::params![threshold_mb.to_string()],
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+/// Get the current spike threshold (MB). Returns None if never set.
+#[tauri::command]
+fn spike_get_threshold(state: tauri::State<'_, DbState>) -> Option<f64> {
+    let conn = state.0.lock().ok()?;
+    let mut stmt = conn
+        .prepare("SELECT value FROM settings WHERE key = 'spike_threshold_mb'")
+        .ok()?;
+    let v: String = stmt.query_row([], |row| row.get(0)).ok()?;
+    v.parse::<f64>().ok()
+}
+
+/// Scan current processes and record an alert for any process whose memory
+/// exceeds the configured threshold. Called on the refresh tick (piggyback —
+/// no new thread). Returns the newly-created alerts.
+#[tauri::command]
+fn spike_check(state: tauri::State<'_, DbState>) -> Result<Vec<db::AlertEvent>, String> {
+    let threshold = match spike_get_threshold(state.clone()) {
+        Some(t) => t,
+        None => return Ok(Vec::new()), // alerts disabled until a threshold is set
+    };
+    let mut system = System::new_all();
+    system.refresh_all();
+    let mut new_alerts: Vec<db::AlertEvent> = Vec::new();
+    for p in system.processes().values() {
+        let mem_mb = p.memory() as f64 / 1024.0;
+        if mem_mb >= threshold {
+            let pid = p.pid().as_u32();
+            let name = p.name().to_string();
+            let ts = chrono_now_iso();
+            let conn = state.0.lock().map_err(|e| e.to_string())?;
+            conn.execute(
+                "INSERT INTO alert_events (pid, name, memory_mb, threshold_mb, timestamp, dismissed) VALUES (?1, ?2, ?3, ?4, ?5, 0)",
+                rusqlite::params![pid, name, mem_mb, threshold, ts],
+            )
+            .map_err(|e| e.to_string())?;
+            let id = conn.last_insert_rowid();
+            new_alerts.push(db::AlertEvent {
+                id,
+                pid,
+                name,
+                memory_mb: mem_mb,
+                threshold_mb: threshold,
+                timestamp: ts,
+                dismissed: false,
+            });
+        }
+    }
+    Ok(new_alerts)
+}
+
+/// List alert events, newest first. `undismissed_only` filters to active alerts.
+#[tauri::command]
+fn spike_list(state: tauri::State<'_, DbState>, undismissed_only: Option<bool>) -> Result<Vec<db::AlertEvent>, String> {
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    let sql = if undismissed_only.unwrap_or(false) {
+        "SELECT id, pid, name, memory_mb, threshold_mb, timestamp, dismissed FROM alert_events WHERE dismissed = 0 ORDER BY id DESC LIMIT 50"
+    } else {
+        "SELECT id, pid, name, memory_mb, threshold_mb, timestamp, dismissed FROM alert_events ORDER BY id DESC LIMIT 100"
+    };
+    let mut stmt = conn.prepare(sql).map_err(|e| e.to_string())?;
+    let rows = stmt
+        .query_map([], |row| {
+            Ok(db::AlertEvent {
+                id: row.get(0)?,
+                pid: row.get(1)?,
+                name: row.get(2)?,
+                memory_mb: row.get(3)?,
+                threshold_mb: row.get(4)?,
+                timestamp: row.get(5)?,
+                dismissed: row.get::<_, i64>(6)? != 0,
+            })
+        })
+        .map_err(|e| e.to_string())?;
+    let mut out = Vec::new();
+    for r in rows {
+        out.push(r.map_err(|e| e.to_string())?);
+    }
+    Ok(out)
+}
+
+/// Dismiss an alert (or all alerts when id is None).
+#[tauri::command]
+fn spike_dismiss(state: tauri::State<'_, DbState>, id: Option<i64>) -> Result<(), String> {
+    let conn = state.0.lock().map_err(|e| e.to_string())?;
+    match id {
+        Some(i) => {
+            conn.execute("UPDATE alert_events SET dismissed = 1 WHERE id = ?1", rusqlite::params![i])
+                .map_err(|e| e.to_string())?;
+        }
+        None => {
+            conn.execute("UPDATE alert_events SET dismissed = 1", []).map_err(|e| e.to_string())?;
+        }
+    }
+    Ok(())
+}
+
+/// Local ISO timestamp without pulling in chrono as a hard dep — sysinfo already
+/// brings time; use std time formatting.
+fn chrono_now_iso() -> String {
+    // Simple UTC ISO-8601 via std (no chrono dependency).
+    let now = std::time::SystemTime::now();
+    let secs = now.duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs();
+    // days since epoch
+    let days = secs / 86400;
+    let rem = secs % 86400;
+    let (h, m, s) = (rem / 3600, (rem % 3600) / 60, rem % 60);
+    // civil-from-days (Howard Hinnant algorithm)
+    let z = days as i64 + 719468;
+    let era = if z >= 0 { z } else { z - 146096 } / 146097;
+    let doe = z - era * 146097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = if m <= 2 { y + 1 } else { y };
+    format!("{:04}-{:02}-{:02}T{:02}:{:02}:{:02}Z", y, m, d, h, m, s)
+}

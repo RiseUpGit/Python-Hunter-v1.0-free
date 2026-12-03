@@ -135,6 +135,64 @@ async function loadProcesses() {
             renderProcesses(allProcesses);
         }
     }
+    // Piggyback: check for memory spikes on every refresh tick.
+    await checkSpikes();
+}
+
+// ========== MEMORY SPIKE ALERTS (v2.1.0, FREE) ==========
+
+let spikeAlerts = [];
+
+async function loadSpikeThreshold() {
+    const t = await invoke('spike_get_threshold');
+    if (t) {
+        document.getElementById('spikeThreshold').value = t;
+        document.getElementById('spikeStatus').textContent = `Active: alert over ${t} MB`;
+    } else {
+        document.getElementById('spikeStatus').textContent = 'Off — set a threshold to enable';
+    }
+}
+
+async function setSpikeThreshold() {
+    const v = parseFloat(document.getElementById('spikeThreshold').value);
+    if (!v || v <= 0) {
+        document.getElementById('spikeStatus').textContent = 'Enter a positive MB value';
+        return;
+    }
+    try {
+        await invoke('spike_set_threshold', { thresholdMb: v });
+        document.getElementById('spikeStatus').textContent = `Active: alert over ${v} MB`;
+    } catch (e) {
+        document.getElementById('spikeStatus').textContent = 'Error: ' + e;
+    }
+}
+
+async function checkSpikes() {
+    try {
+        const fresh = await invoke('spike_check');
+        if (fresh && fresh.length > 0) {
+            spikeAlerts = fresh.concat(spikeAlerts).slice(0, 20);
+            showAlertBanner(fresh);
+        }
+    } catch (e) {
+        // spike check is best-effort; never break the refresh loop
+    }
+}
+
+function showAlertBanner(alerts) {
+    const banner = document.getElementById('alertBanner');
+    const text = document.getElementById('alertText');
+    const names = alerts.map(a => `${a.name} (${a.memory_mb.toFixed(0)} MB)`).join(', ');
+    text.textContent = `Memory spike: ${names} over ${alerts[0].threshold_mb.toFixed(0)} MB`;
+    banner.style.display = 'block';
+}
+
+async function dismissAlerts() {
+    try {
+        await invoke('spike_dismiss', { id: null });
+        spikeAlerts = [];
+        document.getElementById('alertBanner').style.display = 'none';
+    } catch (e) { /* best-effort */ }
 }
 
 function searchProcesses(query) {
@@ -221,6 +279,11 @@ pythonBtn.addEventListener('click', async () => {
     if (processes) { allProcesses = processes; renderProcesses(allProcesses); }
 });
 refreshBtn.addEventListener('click', loadProcesses);
+
+// Spike alert controls
+document.getElementById('spikeSetBtn').addEventListener('click', setSpikeThreshold);
+document.getElementById('dismissAlertBtn').addEventListener('click', dismissAlerts);
+loadSpikeThreshold();
 
 autoRefreshSelect.addEventListener('change', (e) => {
     if (autoRefreshTimer) clearInterval(autoRefreshTimer);

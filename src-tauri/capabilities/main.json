@@ -2,20 +2,10 @@
   "identifier": "main-capability",
   "description": "Capabilities for Python Hunter main window",
   "local": true,
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "permissions": [
-    "core:default",
-    "core:window:default",
-    "core:event:default",
-    "core:path:default",
-    "core:resources:default",
-    "core:menu:default",
-    "core:tray:default",
-    "core:webview:default",
-    "core:image:default",
-    "core:app:allow-version",
-    "core:app:allow-name",
-    "core:app:allow-identifier",
     "allow-debug-sysinfo",
     "allow-list-processes",
     "allow-find-python-processes",
@@ -37,7 +27,14 @@
     "allow-import-rules",
     "allow-fetch-rules",
     "allow-setting-set",
-    "allow-setting-get"
+    "allow-setting-get",
+    "allow-spike-set-threshold",
+    "allow-spike-get-threshold",
+    "allow-spike-check",
+    "allow-spike-list",
+    "allow-spike-dismiss"
   ],
-  "platforms": ["windows"]
+  "platforms": [
+    "windows"
+  ]
 }

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-spike-get-threshold"
+description = "Enables the spike_get_threshold command without any pre-configured scope."
+commands.allow = ["spike_get_threshold"]
+
+[[permission]]
+identifier = "deny-spike-get-threshold"
+description = "Denies the spike_get_threshold command without any pre-configured scope."
+commands.deny = ["spike_get_threshold"]
