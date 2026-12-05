@@ -4,6 +4,25 @@
 
 > **Built by BrownMediaGroup LLC** — family-owned and operated (Joe Brown, founder; Alex Brown, son — repairs and on-camera; Lily Brown, daughter — bookkeeping and video production). Part of our home-lab tooling suite that ships on our workstations alongside BrainStorm/Sam and Mission Control.
 
+![Release](https://img.shields.io/badge/release-v2.1.0-39FF14?style=flat-square)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0a0a0a?style=flat-square&color=39FF14)
+![Stars](https://img.shields.io/github/stars/RiseUpGit/Python-Hunter-v1.0-free?style=flat-square&color=FF6B00)
+![Model](https://img.shields.io/badge/model-open--core-39FF14?style=flat-square)
+
+![Python Hunter demo](branding/demo.gif)
+
+---
+
+## 🚀 Quick Start
+
+1. **Download** the latest MSI from [Releases](https://github.com/RiseUpGit/Python-Hunter-v1.0-free/releases/latest)
+2. Run the installer — no dependencies, no account, no telemetry
+3. Launch **Python Hunter** — it scans immediately and sorts by memory
+
+**Requirements:** Windows 10/11 (64-bit), ~50 MB disk. Everything runs **offline** — no cloud, no data leaves your machine.
+
+![Main view](branding/screenshot-main.png)
+
 ---
 
 ## 🚨 UPDATE — v2.0.0 is LIVE
